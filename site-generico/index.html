@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Site genérico editável, pronto para publicar no GitHub Pages.">
-<link rel="icon" href="data:,">
-<title>Meu Site — Página genérica</title>
+<meta name="description" content="Apolo SSH (@apolo_ssh) — calistenia e código. Instagram, GitHub e site pessoal num lugar só.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310160e'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' font-weight='bold' fill='%23a3e635' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<title>Apolo SSH — @apolo_ssh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f2f5f9; --surface:#ffffff; --ink:#0e1726; --muted:#55637a;
-    --line:#d8e0ec; --accent:#1d5cff; --accent-ink:#ffffff; --accent-soft:#e3ebff;
-    --toolbar:#0e1726; --toolbar-ink:#eef3ff;
+    --bg:#edf1e8; --surface:#ffffff; --surface-2:#e2ead8; --ink:#10160e; --muted:#4d5a4a;
+    --line:#cfd9c2; --accent:#84cc16; --accent-ink:#18260a; --accent-text:#3c6800;
+    --terminal:#10160e; --terminal-ink:#d9f99d;
     --radius:18px;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0a111f; --surface:#111c2f; --ink:#eef3ff; --muted:#a7b4ca;
-      --line:#263650; --accent-soft:#1a2c52;
-      --toolbar:#050a14; --toolbar-ink:#eef3ff;
+      --bg:#0a0f0a; --surface:#121a11; --surface-2:#1a2618; --ink:#eef5e6; --muted:#a5b59b;
+      --line:#26351f; --accent:#a3e635; --accent-ink:#18260a; --accent-text:#a3e635;
+      --terminal:#060a05; --terminal-ink:#bef264;
     }
   }
   *{box-sizing:border-box}
@@ -33,387 +33,275 @@
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   a{color:inherit}
-  button,input,textarea,select,summary{min-height:40px;font:inherit}
-  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  button{font:inherit;min-height:44px;cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
 
-  /* ---------- Barra de edição (não vai para o arquivo baixado) ---------- */
-  .toolbar{
-    position:sticky;top:0;z-index:50;background:var(--toolbar);color:var(--toolbar-ink);
-    border-bottom:3px solid var(--accent);
+  /* ---------- Topo ---------- */
+  header.top{border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;letter-spacing:-.02em;font-size:1.08rem}
+  .brand .prompt{
+    background:var(--terminal);color:var(--terminal-ink);border-radius:9px;
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.95rem;
+    padding:6px 9px;line-height:1;
   }
-  .toolbar-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0}
-  .toolbar .tag{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.04em;opacity:.85;margin-right:auto}
-  .toolbar button{
-    border:1px solid #ffffff38;background:transparent;color:inherit;border-radius:999px;
-    padding:8px 16px;font-weight:700;cursor:pointer;font-size:.92rem;
+  .top nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+  .top nav a{text-decoration:none;font-weight:700;color:var(--muted);padding:10px 13px;border-radius:999px}
+  .top nav a:hover{color:var(--ink);background:var(--surface-2)}
+
+  /* ---------- Hero + links ---------- */
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:52px;padding:56px 0 64px;align-items:start}
+  .avatar{
+    width:104px;height:104px;border-radius:50%;display:grid;place-items:center;
+    background:var(--terminal);color:var(--terminal-ink);
+    font-size:2.6rem;font-weight:900;letter-spacing:-.03em;
+    border:4px solid var(--accent);margin-bottom:24px;
   }
-  .toolbar button:hover{border-color:#fff}
-  .toolbar button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  .toolbar button[aria-pressed="true"]{background:#fff;color:#0e1726;border-color:#fff}
-  .swatches{display:flex;gap:6px;align-items:center}
-  .swatch{width:40px;height:40px;min-height:40px;border-radius:50%!important;padding:0!important;border:2px solid #ffffff55!important}
-  .swatch[aria-pressed="true"]{border-color:#fff!important;box-shadow:0 0 0 2px var(--toolbar),0 0 0 4px #fff}
-  .edit-hint{display:none;background:var(--accent-soft);color:var(--ink);font-size:.9rem;padding:10px 0}
-  body.editing .edit-hint{display:block}
-  body.editing [data-edit]{outline:2px dashed var(--accent);outline-offset:3px;border-radius:4px;cursor:text}
-  body.editing [data-edit]:focus{outline-style:solid;background:var(--accent-soft)}
+  .whoami{font-family:"IBM Plex Mono",monospace;color:var(--accent-text);font-weight:700;margin:0 0 8px;font-size:.98rem}
+  h1{font-size:clamp(2.6rem,6vw,4rem);line-height:1;letter-spacing:-.035em;font-weight:900;margin:0 0 14px}
+  h1 .ssh{color:var(--accent-text)}
+  .handle-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .handle{font-family:"IBM Plex Mono",monospace;font-size:1.12rem;font-weight:700}
+  .copy-btn{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:7px 15px;font-weight:700;font-size:.88rem;
+  }
+  .copy-btn:hover{border-color:var(--accent-text)}
+  .lead{font-size:1.14rem;color:var(--muted);max-width:30rem;margin:0 0 24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+  .chips li{
+    border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:7px 15px;font-weight:700;font-size:.92rem;
+  }
+  .chips li b{color:var(--accent-text)}
 
-  /* ---------- Site ---------- */
-  header.site{padding:22px 0}
-  .nav{display:flex;align-items:center;gap:28px}
-  .brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:1.25rem;text-decoration:none;letter-spacing:-.02em}
-  .brand .mark{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-size:1.05rem;flex:none}
-  .nav nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-  .nav nav a{text-decoration:none;font-weight:700;color:var(--muted);padding:10px 12px;border-radius:999px}
-  .nav nav a:hover{color:var(--ink);background:var(--accent-soft)}
-  .nav .cta{margin-left:8px}
+  .links h2{font-size:1rem;font-family:"IBM Plex Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:6px 0 16px;font-weight:700}
+  .link-card{
+    display:flex;align-items:center;gap:16px;text-decoration:none;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:14px;
+    transition:border-color .15s,transform .15s;
+  }
+  .link-card:hover{border-color:var(--accent-text);transform:translateY(-2px)}
+  .link-card.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .link-card.main .sub{color:var(--accent-ink);opacity:.78}
+  .link-card.main .icon{background:var(--accent-ink);color:var(--accent)}
+  .link-card .icon{
+    flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+    background:var(--surface-2);color:var(--accent-text);
+  }
+  .link-card .icon svg{width:27px;height:27px}
+  .link-card .txt{min-width:0}
+  .link-card .name{display:block;font-weight:900;font-size:1.18rem;letter-spacing:-.01em;line-height:1.25}
+  .link-card .sub{display:block;color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
+  .link-card .arrow{margin-left:auto;flex:none;font-size:1.35rem;font-weight:900}
 
+  /* ---------- Seções ---------- */
+  section{padding:60px 0}
+  section.alt{background:var(--surface);border-block:1px solid var(--line)}
+  h2.big{font-size:clamp(1.9rem,4vw,2.6rem);letter-spacing:-.025em;font-weight:900;line-height:1.08;margin:0 0 12px}
+  .section-lead{color:var(--muted);font-size:1.08rem;max-width:40rem;margin:0 0 36px}
+
+  .moves{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .move{border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;background:var(--bg)}
+  section.alt .move{background:var(--bg)}
+  .move .tag{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);
+    border:1.5px solid var(--line);border-radius:999px;padding:4px 11px;margin-bottom:14px;background:var(--surface);
+  }
+  .move h3{margin:0 0 6px;font-size:1.3rem;font-weight:900;letter-spacing:-.015em}
+  .move p{margin:0;color:var(--muted)}
+  .move p b{color:var(--ink)}
+
+  /* ---------- Cronômetro ---------- */
+  .timer-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+  .timer-box{
+    background:var(--terminal);color:var(--terminal-ink);border-radius:24px;
+    padding:34px 30px;text-align:center;
+  }
+  .timer-label{font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;opacity:.75;margin:0 0 6px}
+  .timer-display{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(3.4rem,9vw,4.8rem);line-height:1;letter-spacing:-.02em;margin:0 0 18px;font-variant-numeric:tabular-nums}
+  .timer-bar{height:10px;border-radius:999px;background:#ffffff26;overflow:hidden;margin-bottom:24px}
+  .timer-bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transition:width .2s linear}
+  .timer-box.done .timer-display{color:#fff}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+  .presets button{
+    border:1.5px solid #ffffff40;background:transparent;color:var(--terminal-ink);
+    border-radius:999px;padding:8px 17px;font-weight:700;font-family:"IBM Plex Mono",monospace;
+  }
+  .presets button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .timer-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:800;
-    padding:13px 24px;border-radius:999px;border:2px solid var(--accent);cursor:pointer;font-size:1rem;
+    background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:900;
+    padding:13px 28px;border-radius:999px;border:2px solid var(--accent);font-size:1rem;
   }
-  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-  .btn.ghost:hover{border-color:var(--ink)}
-  .btn.small{padding:9px 18px;font-size:.92rem}
+  .btn.ghost{background:transparent;color:var(--terminal-ink);border-color:#ffffff40}
+  .timer-note{color:var(--muted);margin:16px 0 0;font-size:.94rem;text-align:center}
 
-  .hero{padding:44px 0 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--accent);font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin:0 0 16px}
-  h1{font-size:clamp(2.5rem,6vw,4.3rem);line-height:1.02;letter-spacing:-.03em;font-weight:900;margin:0 0 20px}
-  h1 .hl{color:var(--accent)}
-  .lead{font-size:1.18rem;color:var(--muted);max-width:34rem;margin:0 0 30px}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
-  .hero-art{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:18px}
-  .hero-art svg{display:block;width:100%;height:auto;border-radius:14px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px;text-align:center}
-  .stats b{display:block;font-size:1.5rem;font-weight:900;letter-spacing:-.02em}
-  .stats span{font-size:.85rem;color:var(--muted)}
-
-  section{padding:64px 0}
-  section.alt{background:var(--surface);border-block:1px solid var(--line)}
-  h2{font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:-.025em;font-weight:900;line-height:1.08;margin:0 0 14px}
-  .section-lead{color:var(--muted);font-size:1.08rem;max-width:38rem;margin:0 0 40px}
-
-  .services{border-top:1px solid var(--line)}
-  .service{display:grid;grid-template-columns:72px 1fr 1.2fr;gap:20px;padding:28px 4px;border-bottom:1px solid var(--line);align-items:baseline}
-  .service .num{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:1rem}
-  .service h3{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
-  .service p{margin:0;color:var(--muted)}
-
-  .about{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-  .checks{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
-  .checks li{display:flex;gap:12px;align-items:flex-start;font-weight:600}
-  .checks .tick{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.85rem;font-weight:900;margin-top:1px}
-  .about-card{background:var(--accent-soft);border-radius:var(--radius);padding:30px}
-  .about-card h3{margin:0 0 10px;font-size:1.3rem;font-weight:800}
-  .about-card p{margin:0 0 18px;color:var(--muted)}
-  .about-card .row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:.98rem}
-  .about-card .row span{color:var(--muted)}
-  .about-card .row b{text-align:right}
-
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
-  .step .big{font-size:3.2rem;font-weight:900;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px var(--accent);line-height:1;margin-bottom:14px}
-  .step h3{margin:0 0 8px;font-size:1.2rem;font-weight:800}
-  .step p{margin:0;color:var(--muted)}
-
-  blockquote{margin:0;max-width:46rem}
-  blockquote p{font-size:clamp(1.5rem,3.4vw,2.2rem);font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:0 0 20px}
-  blockquote footer{color:var(--muted);font-weight:600}
-  blockquote footer b{color:var(--ink)}
-
-  .faq details{border-bottom:1px solid var(--line)}
-  .faq summary{cursor:pointer;font-weight:800;font-size:1.08rem;padding:18px 4px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"+";font-size:1.5rem;color:var(--accent);font-weight:900;flex:none}
-  .faq details[open] summary::after{content:"–"}
-  .faq details p{margin:0 4px 20px;color:var(--muted);max-width:44rem}
-
-  .contact{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-  .contact-info p{color:var(--muted)}
-  .contact-info .line{padding:14px 0;border-bottom:1px solid var(--line)}
-  .contact-info .line span{display:block;font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
-  .contact-info .line b{font-size:1.12rem;word-break:break-word}
-  form{display:grid;gap:14px}
-  label{font-weight:700;font-size:.95rem;display:grid;gap:7px}
-  input,textarea{
-    width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);
-    padding:12px 14px;font-size:1rem;
-  }
-  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-  textarea{min-height:120px;resize:vertical}
-
-  footer.site{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:.94rem}
+  footer.site{border-top:1px solid var(--line);padding:32px 0 44px;color:var(--muted);font-size:.95rem}
   .foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-  .foot nav{display:flex;gap:4px;flex-wrap:wrap}
+  .foot nav{display:flex;gap:2px;flex-wrap:wrap}
   .foot nav a{text-decoration:none;font-weight:700;padding:10px 12px;border-radius:999px}
-  .foot nav a:hover{color:var(--ink);background:var(--accent-soft)}
+  .foot nav a:hover{color:var(--ink);background:var(--surface-2)}
 
-  /* ---------- Diálogo de publicação ---------- */
-  dialog{
-    border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);
-    width:min(560px,calc(100vw - 32px));padding:0;max-height:calc(100dvh - 48px);
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .link-card,.timer-bar i{transition:none}
+    .link-card:hover{transform:none}
   }
-  dialog::backdrop{background:rgba(5,10,20,.62)}
-  .dialog-in{padding:30px;overflow:auto;max-height:calc(100dvh - 48px)}
-  .dialog-in h2{font-size:1.7rem;margin-bottom:8px}
-  .dialog-in>p{color:var(--muted);margin:0 0 22px}
-  .dialog-in ol{margin:0 0 24px;padding-left:22px;display:grid;gap:14px}
-  .dialog-in li::marker{font-weight:900;color:var(--accent)}
-  .dialog-in code{font-family:"IBM Plex Mono",monospace;background:var(--accent-soft);padding:2px 7px;border-radius:6px;font-size:.9em;white-space:nowrap}
-  .dialog-in code.wrap{white-space:normal;word-break:break-all}
-  .dialog-actions{display:flex;flex-wrap:wrap;gap:12px}
-  .note{font-size:.92rem;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:20px}
-
-  .toast{
-    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    transform:translate(-50%,16px);background:var(--toolbar);color:var(--toolbar-ink);
-    padding:13px 22px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;
-    transition:opacity .25s,transform .25s;z-index:80;max-width:calc(100vw - 32px);text-align:center;
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast{transition:none}}
-
   @media (max-width:820px){
-    .hero{grid-template-columns:1fr;padding-top:30px;gap:34px}
-    .about,.contact{grid-template-columns:1fr;gap:36px}
-    .steps{grid-template-columns:1fr;gap:28px}
-    .service{grid-template-columns:48px 1fr}
-    .service p{grid-column:2}
-    .nav{flex-wrap:wrap;gap:10px}
-    .nav nav{order:3;width:100%;margin-left:0}
-    .nav .cta{margin-left:auto}
-    section{padding:48px 0}
-    .toolbar .tag{width:100%;margin-right:0}
-    .dialog-in{padding:24px 22px}
-    .dialog-in h2{font-size:1.45rem}
+    .hero{grid-template-columns:1fr;gap:40px;padding:40px 0 48px}
+    .moves{grid-template-columns:1fr}
+    .timer-grid{grid-template-columns:1fr;gap:30px}
+    section{padding:46px 0}
+    .top nav{margin-left:0;width:100%}
+    .top nav a{padding:9px 11px}
   }
 </style>
 </head>
 <body>
 
-<!-- Barra de edição: some no arquivo baixado -->
-<div class="toolbar" data-editor-ui>
-  <div class="wrap toolbar-in">
-    <span class="tag">MODELO EDITÁVEL · PRONTO P/ GITHUB PAGES</span>
-    <div class="swatches" role="group" aria-label="Cor do site">
-      <button type="button" class="swatch" data-color="#1d5cff" style="background:#1d5cff" aria-label="Azul" aria-pressed="true"></button>
-      <button type="button" class="swatch" data-color="#0a8a5c" style="background:#0a8a5c" aria-label="Verde" aria-pressed="false"></button>
-      <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed" aria-label="Roxo" aria-pressed="false"></button>
-      <button type="button" class="swatch" data-color="#e0521f" style="background:#e0521f" aria-label="Laranja" aria-pressed="false"></button>
-      <button type="button" class="swatch" data-color="#0e1726" style="background:#0e1726" aria-label="Preto" aria-pressed="false"></button>
-    </div>
-    <button type="button" id="editToggle" aria-pressed="false">✎ Editar textos</button>
-    <button type="button" id="downloadBtn">⬇ Baixar index.html</button>
-    <button type="button" id="publishBtn" class="primary">Publicar no GitHub Pages</button>
-  </div>
-</div>
-<div class="edit-hint" data-editor-ui>
-  <div class="wrap">Modo de edição ligado: toque em qualquer texto com contorno tracejado e escreva o seu. Depois baixe o <b>index.html</b> — ele já sai com as suas alterações e sem esta barra.</div>
-</div>
-
-<header class="site">
-  <div class="wrap nav">
-    <a class="brand" href="#inicio"><span class="mark" aria-hidden="true">◆</span><span data-edit>Meu Site</span></a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#inicio"><span class="prompt" aria-hidden="true">&gt;_</span>apolo_ssh</a>
     <nav aria-label="Navegação principal">
-      <a href="#servicos">Serviços</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#duvidas">Dúvidas</a>
+      <a href="#links">Links</a>
+      <a href="#calistenia">Calistenia</a>
+      <a href="#cronometro">Cronômetro</a>
     </nav>
-    <a class="btn small cta" href="#contato">Fale conosco</a>
   </div>
 </header>
 
 <main id="inicio">
   <div class="wrap hero">
     <div>
-      <p class="kicker" data-edit>Bem-vindo ao nosso site</p>
-      <h1><span data-edit>Uma página simples para apresentar</span> <span class="hl" data-edit>o seu projeto</span><span data-edit>.</span></h1>
-      <p class="lead" data-edit>Troque este texto pela descrição do seu negócio, produto ou ideia. Conte em duas ou três frases o que você faz e para quem.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#contato" data-edit>Começar agora</a>
-        <a class="btn ghost" href="#servicos" data-edit>Ver serviços</a>
+      <div class="avatar" aria-hidden="true">A</div>
+      <p class="whoami">$ whoami</p>
+      <h1>Apolo <span class="ssh">SSH</span></h1>
+      <div class="handle-row">
+        <span class="handle">@apolo_ssh</span>
+        <button type="button" class="copy-btn" id="copyHandle">Copiar @</button>
       </div>
+      <p class="lead">Calistenia e código. Treino com o peso do corpo, projetos no GitHub — e todos os meus links reunidos num lugar só.</p>
+      <ul class="chips">
+        <li><b>Calistenia</b></li>
+        <li>Peso corporal</li>
+        <li>Sem equipamento</li>
+        <li>GitHub</li>
+      </ul>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 520 340" role="img" aria-label="Ilustração geométrica abstrata">
-        <rect width="520" height="340" fill="var(--accent-soft)"/>
-        <circle cx="400" cy="84" r="58" fill="var(--accent)"/>
-        <rect x="52" y="196" width="240" height="92" rx="16" fill="var(--surface)"/>
-        <rect x="76" y="220" width="150" height="14" rx="7" fill="var(--ink)" opacity=".85"/>
-        <rect x="76" y="246" width="104" height="12" rx="6" fill="var(--muted)" opacity=".7"/>
-        <path d="M52 150 L196 58 L340 150" fill="none" stroke="var(--ink)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="196" cy="58" r="15" fill="var(--surface)" stroke="var(--ink)" stroke-width="8"/>
-        <rect x="356" y="196" width="112" height="92" rx="16" fill="var(--ink)"/>
-        <path d="M382 254 l22 22 l42 -48" fill="none" stroke="var(--accent-ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="stats">
-        <div><b data-edit>+120</b><span data-edit>clientes atendidos</span></div>
-        <div><b data-edit>5 anos</b><span data-edit>de experiência</span></div>
-        <div><b data-edit>98%</b><span data-edit>de satisfação</span></div>
-      </div>
+
+    <div class="links" id="links">
+      <h2>Meus links</h2>
+
+      <a class="link-card main" href="https://www.instagram.com/apolo_ssh" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="txt">
+          <span class="name">Instagram</span>
+          <span class="sub">@apolo_ssh · calistenia no dia a dia</span>
+        </span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="link-card" href="https://github.com/apolossh" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36 1.07 0 2.14-.01 1.51 0 1.09.01 1.24 0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </span>
+        <span class="txt">
+          <span class="name">GitHub</span>
+          <span class="sub">github.com/apolossh · código e projetos</span>
+        </span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="link-card" href="https://apolossh.github.io" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.7 2.6 4 5.8 4 9.5s-1.3 6.9-4 9.5c-2.7-2.6-4-5.8-4-9.5s1.3-6.9 4-9.5Z"/></svg>
+        </span>
+        <span class="txt">
+          <span class="name">Site pessoal</span>
+          <span class="sub">apolossh.github.io</span>
+        </span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
   </div>
 
-  <section class="alt" id="servicos">
+  <section class="alt" id="calistenia">
     <div class="wrap">
-      <p class="kicker" data-edit>O que fazemos</p>
-      <h2 data-edit>Nossos serviços</h2>
-      <p class="section-lead" data-edit>Liste aqui as principais coisas que você oferece. Três itens bem descritos valem mais do que uma lista longa.</p>
-      <div class="services">
-        <div class="service">
-          <span class="num">01</span>
-          <h3 data-edit>Serviço principal</h3>
-          <p data-edit>Descreva o serviço mais importante: o que está incluído, para quem é e qual problema ele resolve.</p>
-        </div>
-        <div class="service">
-          <span class="num">02</span>
-          <h3 data-edit>Segundo serviço</h3>
-          <p data-edit>Outro serviço ou produto. Seja direto: uma ou duas frases bastam para a pessoa entender o valor.</p>
-        </div>
-        <div class="service">
-          <span class="num">03</span>
-          <h3 data-edit>Terceiro serviço</h3>
-          <p data-edit>Feche com algo complementar, como suporte, consultoria ou um plano de assinatura.</p>
-        </div>
+      <h2 class="big">Calistenia: força com o peso do corpo</h2>
+      <p class="section-lead">Sem academia e sem equipamento caro — uma barra, o chão e constância. Quatro padrões de movimento cobrem o corpo inteiro:</p>
+      <div class="moves">
+        <article class="move">
+          <span class="tag">Puxar</span>
+          <h3>Barra fixa</h3>
+          <p>O rei dos exercícios de <b>costas e bíceps</b>. Comece com negativas e isometria até sair a primeira repetição completa.</p>
+        </article>
+        <article class="move">
+          <span class="tag">Empurrar</span>
+          <h3>Flexão e paralelas</h3>
+          <p><b>Peito, ombros e tríceps</b> com o peso do corpo. Varie a inclinação e a pegada para ajustar a dificuldade.</p>
+        </article>
+        <article class="move">
+          <span class="tag">Pernas</span>
+          <h3>Agachamento</h3>
+          <p>Base para <b>coxas e glúteos</b>. A progressão natural leva ao agachamento unilateral, o pistol.</p>
+        </article>
+        <article class="move">
+          <span class="tag">Core</span>
+          <h3>Prancha e L-sit</h3>
+          <p>Abdômen e estabilidade para sustentar todos os outros movimentos — e o caminho para a <b>front lever</b>.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section id="sobre">
-    <div class="wrap about">
+  <section id="cronometro">
+    <div class="wrap timer-grid">
       <div>
-        <p class="kicker" data-edit>Sobre nós</p>
-        <h2 data-edit>Quem somos</h2>
-        <p class="section-lead" style="margin-bottom:0" data-edit>Conte a sua história em poucas linhas: quando começou, o que motiva o trabalho e por que as pessoas confiam em você.</p>
-        <ul class="checks">
-          <li><span class="tick" aria-hidden="true">✓</span><span data-edit>Atendimento próximo e sem enrolação</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span data-edit>Preço justo, combinado antes de começar</span></li>
-          <li><span class="tick" aria-hidden="true">✓</span><span data-edit>Compromisso com prazo e qualidade</span></li>
-        </ul>
+        <h2 class="big">Cronômetro de descanso</h2>
+        <p class="section-lead" style="margin-bottom:0">Entre uma série e outra, marque o descanso sem sair desta página. Escolha o tempo, aperte iniciar e volte pra barra quando apitar.</p>
       </div>
-      <div class="about-card">
-        <h3 data-edit>Informações rápidas</h3>
-        <p data-edit>Os dados que as pessoas mais procuram, reunidos num só lugar.</p>
-        <div class="row"><span>Horário</span><b data-edit>Seg a sex, 9h às 18h</b></div>
-        <div class="row"><span>Cidade</span><b data-edit>Sua cidade — UF</b></div>
-        <div class="row"><span>Atendimento</span><b data-edit>Presencial e online</b></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="alt" id="como-funciona">
-    <div class="wrap">
-      <p class="kicker" data-edit>Passo a passo</p>
-      <h2 data-edit>Como funciona</h2>
-      <p class="section-lead" data-edit>Explique o caminho do primeiro contato até a entrega, em três etapas simples.</p>
-      <div class="steps">
-        <div class="step">
-          <div class="big" aria-hidden="true">1</div>
-          <h3 data-edit>Você entra em contato</h3>
-          <p data-edit>Mande uma mensagem contando o que precisa, pelo formulário abaixo ou pelo e-mail.</p>
+      <div>
+        <div class="timer-box" id="timerBox">
+          <p class="timer-label" id="timerLabel">Descanso</p>
+          <p class="timer-display" id="timerDisplay" role="timer" aria-label="Tempo restante">01:00</p>
+          <div class="timer-bar" aria-hidden="true"><i id="timerBar"></i></div>
+          <div class="presets" role="group" aria-label="Tempo de descanso">
+            <button type="button" data-seconds="30" aria-pressed="false">30s</button>
+            <button type="button" data-seconds="60" aria-pressed="true">1min</button>
+            <button type="button" data-seconds="90" aria-pressed="false">1min30</button>
+            <button type="button" data-seconds="120" aria-pressed="false">2min</button>
+            <button type="button" data-seconds="180" aria-pressed="false">3min</button>
+          </div>
+          <div class="timer-actions">
+            <button type="button" class="btn" id="timerToggle">Iniciar</button>
+            <button type="button" class="btn ghost" id="timerAdd">+15s</button>
+            <button type="button" class="btn ghost" id="timerReset">Zerar</button>
+          </div>
         </div>
-        <div class="step">
-          <div class="big" aria-hidden="true">2</div>
-          <h3 data-edit>Recebe a proposta</h3>
-          <p data-edit>Respondemos com valores, prazos e tudo o que está incluído, sem letra miúda.</p>
-        </div>
-        <div class="step">
-          <div class="big" aria-hidden="true">3</div>
-          <h3 data-edit>A gente entrega</h3>
-          <p data-edit>Trabalho feito no prazo combinado, com acompanhamento do início ao fim.</p>
-        </div>
+        <p class="timer-note">Ao terminar, toca um apito e o celular vibra (se o aparelho permitir).</p>
       </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <blockquote>
-        <p data-edit>“Trabalho impecável do começo ao fim. Recomendo de olhos fechados para qualquer pessoa que precise.”</p>
-        <footer><b data-edit>Nome do cliente</b> · <span data-edit>empresa ou cidade</span></footer>
-      </blockquote>
-    </div>
-  </section>
-
-  <section class="alt faq" id="duvidas">
-    <div class="wrap">
-      <p class="kicker" data-edit>Perguntas frequentes</p>
-      <h2 data-edit>Dúvidas comuns</h2>
-      <p class="section-lead" data-edit>Responda aqui o que as pessoas sempre perguntam antes de fechar.</p>
-      <details>
-        <summary><span data-edit>Quanto custa?</span></summary>
-        <p data-edit>Depende do tamanho do trabalho. Peça um orçamento sem compromisso e receba o valor fechado antes de decidir.</p>
-      </details>
-      <details>
-        <summary><span data-edit>Qual é o prazo?</span></summary>
-        <p data-edit>O prazo é combinado na proposta e varia conforme o serviço. Em geral, entregamos em poucos dias úteis.</p>
-      </details>
-      <details>
-        <summary><span data-edit>Quais formas de pagamento vocês aceitam?</span></summary>
-        <p data-edit>Aceitamos Pix e cartão. Para trabalhos maiores, dá para parcelar — é só conversar.</p>
-      </details>
-    </div>
-  </section>
-
-  <section id="contato">
-    <div class="wrap contact">
-      <div class="contact-info">
-        <p class="kicker" data-edit>Contato</p>
-        <h2 data-edit>Fale com a gente</h2>
-        <p data-edit>Preencha o formulário ou use um dos canais ao lado. Respondemos em até um dia útil.</p>
-        <div class="line"><span>E-mail</span><b id="contactEmail" data-edit>seuemail@exemplo.com</b></div>
-        <div class="line"><span>Telefone / WhatsApp</span><b data-edit>(00) 90000-0000</b></div>
-        <div class="line"><span>Endereço</span><b data-edit>Rua Exemplo, 123 — Sua cidade</b></div>
-      </div>
-      <form id="contactForm">
-        <label>Seu nome
-          <input name="nome" type="text" autocomplete="name" placeholder="Como podemos te chamar?" required>
-        </label>
-        <label>Seu e-mail
-          <input name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
-        </label>
-        <label>Mensagem
-          <textarea name="mensagem" placeholder="Conte o que você precisa…" required></textarea>
-        </label>
-        <button class="btn" type="submit">Enviar mensagem</button>
-      </form>
     </div>
   </section>
 </main>
 
 <footer class="site">
   <div class="wrap foot">
-    <span>© <span id="year">2026</span> <span data-edit>Meu Site</span> · <span data-edit>Todos os direitos reservados.</span></span>
-    <nav aria-label="Navegação do rodapé">
-      <a href="#servicos">Serviços</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#contato">Contato</a>
+    <span>© <span id="year">2026</span> Apolo SSH · <span class="mono">@apolo_ssh</span></span>
+    <nav aria-label="Links do rodapé">
+      <a href="https://www.instagram.com/apolo_ssh" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://github.com/apolossh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://apolossh.github.io" target="_blank" rel="noopener">Site</a>
     </nav>
   </div>
 </footer>
-
-<!-- Diálogo de publicação: some no arquivo baixado -->
-<dialog id="publishDialog" data-editor-ui aria-labelledby="publishTitle">
-  <div class="dialog-in">
-    <h2 id="publishTitle">Publicar no GitHub Pages</h2>
-    <p>O site é um único arquivo, então publicar leva poucos minutos — e é grátis. Você precisa de uma conta no GitHub.</p>
-    <ol>
-      <li>Edite os textos e a cor aqui na página, depois toque em <b>Baixar index.html</b>.</li>
-      <li>No GitHub, crie um repositório <b>público</b> novo, por exemplo <code>meu-site</code>.</li>
-      <li>Dentro dele, clique em <b>Add file → Upload files</b>, envie o <code>index.html</code> baixado e confirme com <b>Commit changes</b>.</li>
-      <li>Abra <b>Settings → Pages</b>, em “Branch” escolha <code>main</code> e a pasta <code>/ (root)</code>, e clique em <b>Save</b>.</li>
-      <li>Espere um ou dois minutos: seu site estará em <code class="wrap">https://seu-usuario.github.io/meu-site/</code>.</li>
-    </ol>
-    <div class="dialog-actions">
-      <button type="button" class="btn" id="dialogDownload">⬇ Baixar index.html</button>
-      <button type="button" class="btn ghost" id="dialogClose">Fechar</button>
-    </div>
-    <p class="note">Para atualizar o site depois, é só editar aqui, baixar o arquivo de novo e enviá-lo ao mesmo repositório, substituindo o anterior.</p>
-  </div>
-</dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite" data-editor-ui></div>
 
 <script>
 (function(){
@@ -421,95 +309,156 @@
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  /* Formulário: abre o e-mail da pessoa já preenchido (funciona também no arquivo baixado) */
-  var form = document.getElementById("contactForm");
-  if (form) {
-    form.addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var data = new FormData(form);
-      var emailEl = document.getElementById("contactEmail");
-      var to = emailEl ? emailEl.textContent.trim() : "";
-      var subject = encodeURIComponent("Contato pelo site — " + (data.get("nome") || ""));
-      var body = encodeURIComponent(
-        "Nome: " + (data.get("nome") || "") + "\n" +
-        "E-mail: " + (data.get("email") || "") + "\n\n" +
-        (data.get("mensagem") || "")
-      );
-      window.location.href = "mailto:" + to + "?subject=" + subject + "&body=" + body;
+  /* Copiar o @ */
+  var copyBtn = document.getElementById("copyHandle");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function(){
+      var done = function(){
+        copyBtn.textContent = "Copiado!";
+        setTimeout(function(){ copyBtn.textContent = "Copiar @"; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("@apolo_ssh").then(done, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = "@apolo_ssh";
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch(e) {}
+        ta.remove();
+      }
     });
   }
 
-  /* Daqui para baixo é só a barra de edição — no arquivo baixado ela não existe */
-  var editToggle = document.getElementById("editToggle");
-  if (!editToggle) return;
+  /* Cronômetro de descanso */
+  var box = document.getElementById("timerBox");
+  var display = document.getElementById("timerDisplay");
+  var bar = document.getElementById("timerBar");
+  var label = document.getElementById("timerLabel");
+  var toggleBtn = document.getElementById("timerToggle");
+  var addBtn = document.getElementById("timerAdd");
+  var resetBtn = document.getElementById("timerReset");
+  var presetBtns = document.querySelectorAll(".presets button");
 
-  var toast = document.getElementById("toast");
-  var toastTimer = null;
-  function showToast(msg){
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 3200);
+  var total = 60;          /* duração escolhida, em segundos */
+  var remaining = 60;      /* segundos restantes */
+  var running = false;
+  var endsAt = 0;          /* timestamp do fim quando rodando */
+  var tickId = null;
+  var audioCtx = null;
+
+  function fmt(s){
+    s = Math.max(0, Math.ceil(s));
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
   }
-
-  editToggle.addEventListener("click", function(){
-    var on = document.body.classList.toggle("editing");
-    editToggle.setAttribute("aria-pressed", String(on));
-    editToggle.textContent = on ? "✓ Terminar edição" : "✎ Editar textos";
-    document.querySelectorAll("[data-edit]").forEach(function(el){
-      if (on) el.setAttribute("contenteditable", "true");
-      else el.removeAttribute("contenteditable");
+  function render(){
+    display.textContent = fmt(remaining);
+    display.setAttribute("aria-label", "Tempo restante: " + fmt(remaining));
+    var pct = total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 0;
+    bar.style.width = pct + "%";
+  }
+  function setPresetPressed(){
+    presetBtns.forEach(function(b){
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-seconds")) === total));
     });
-    if (on) showToast("Toque em qualquer texto tracejado para editar.");
-  });
-
-  document.querySelectorAll(".swatch").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var color = btn.getAttribute("data-color");
-      document.documentElement.style.setProperty("--accent", color);
-      /* tom suave derivado da cor escolhida */
-      document.documentElement.style.setProperty("--accent-soft", color + "26");
-      document.querySelectorAll(".swatch").forEach(function(b){
-        b.setAttribute("aria-pressed", String(b === btn));
+  }
+  function stopTicking(){
+    running = false;
+    if (tickId) { clearInterval(tickId); tickId = null; }
+    toggleBtn.textContent = remaining > 0 && remaining < total ? "Continuar" : "Iniciar";
+  }
+  function beep(){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      [0, 0.28, 0.56].forEach(function(offset){
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + offset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + offset + 0.22);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + offset);
+        osc.stop(audioCtx.currentTime + offset + 0.25);
       });
+    } catch(e) {}
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  function finish(){
+    remaining = 0;
+    render();
+    stopTicking();
+    toggleBtn.textContent = "Iniciar";
+    label.textContent = "Acabou — próxima série!";
+    box.classList.add("done");
+    beep();
+  }
+  function tick(){
+    remaining = (endsAt - Date.now()) / 1000;
+    if (remaining <= 0) { finish(); return; }
+    render();
+  }
+  function start(){
+    if (remaining <= 0) remaining = total;
+    box.classList.remove("done");
+    label.textContent = "Descansando…";
+    endsAt = Date.now() + remaining * 1000;
+    running = true;
+    toggleBtn.textContent = "Pausar";
+    tickId = setInterval(tick, 200);
+    /* cria/retoma o áudio já no toque, para o apito funcionar no iOS */
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === "suspended") audioCtx.resume(); }
+    } catch(e) {}
+  }
+
+  toggleBtn.addEventListener("click", function(){
+    if (running) {
+      remaining = Math.max(0, (endsAt - Date.now()) / 1000);
+      stopTicking();
+      label.textContent = "Pausado";
+      render();
+    } else {
+      start();
+    }
+  });
+  addBtn.addEventListener("click", function(){
+    total += 15;
+    remaining += 15;
+    if (running) endsAt += 15000;
+    box.classList.remove("done");
+    setPresetPressed();
+    render();
+  });
+  resetBtn.addEventListener("click", function(){
+    stopTicking();
+    remaining = total;
+    box.classList.remove("done");
+    label.textContent = "Descanso";
+    toggleBtn.textContent = "Iniciar";
+    render();
+  });
+  presetBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      stopTicking();
+      total = Number(b.getAttribute("data-seconds"));
+      remaining = total;
+      box.classList.remove("done");
+      label.textContent = "Descanso";
+      toggleBtn.textContent = "Iniciar";
+      setPresetPressed();
+      render();
     });
   });
 
-  function downloadSite(){
-    var clone = document.documentElement.cloneNode(true);
-    clone.querySelectorAll("[data-editor-ui]").forEach(function(el){ el.remove(); });
-    clone.querySelectorAll("[contenteditable]").forEach(function(el){ el.removeAttribute("contenteditable"); });
-    var body = clone.querySelector("body");
-    if (body) body.classList.remove("editing");
-    var brand = document.querySelector(".brand [data-edit]");
-    var title = clone.querySelector("title");
-    if (title && brand) title.textContent = brand.textContent.trim() || "Meu Site";
-    var html = "<!doctype html>\n" + clone.outerHTML;
-    var blob = new Blob([html], {type:"text/html;charset=utf-8"});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "index.html";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    showToast("index.html baixado — agora é só enviar ao GitHub.");
-  }
-
-  document.getElementById("downloadBtn").addEventListener("click", downloadSite);
-
-  var dialog = document.getElementById("publishDialog");
-  document.getElementById("publishBtn").addEventListener("click", function(){
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
-  });
-  document.getElementById("dialogClose").addEventListener("click", function(){ dialog.close(); });
-  document.getElementById("dialogDownload").addEventListener("click", downloadSite);
-  dialog.addEventListener("click", function(ev){
-    if (ev.target === dialog) dialog.close();
-  });
+  render();
 })();
 </script>
 </body>
